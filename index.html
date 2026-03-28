@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#1C1917">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Zlecenia">
+<meta name="description" content="Zarządzanie zleceniami transportowymi">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Zlecenia</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'Outfit',sans-serif;background:#FAFAF9;color:#1C1917;min-height:100vh;min-height:100dvh;max-width:600px;margin:0 auto}
+.mono{font-family:'JetBrains Mono',monospace}
+.setup{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:24px;text-align:center}
+.setup h1{font-size:28px;font-weight:800;margin-bottom:8px}
+.setup p{color:#78716C;font-size:14px;margin-bottom:24px;max-width:320px;line-height:1.5}
+.setup input{width:100%;max-width:280px;padding:12px 16px;border-radius:12px;border:2px solid #E7E5E4;font-size:16px;font-family:'Outfit';text-align:center;outline:none;margin-bottom:12px}
+.setup input:focus{border-color:#1C1917}
+.setup button{padding:12px 32px;border-radius:12px;border:none;background:#1C1917;color:#fff;font-weight:700;font-size:15px;font-family:'Outfit';cursor:pointer;width:100%;max-width:280px}
+.setup button:active{transform:scale(0.97)}
+.setup .hint{font-size:11px;color:#A8A29E;margin-top:16px;max-width:280px}
+.header{display:flex;justify-content:space-between;align-items:flex-end;padding:20px 16px 14px;border-bottom:2px solid #E7E5E4;position:sticky;top:0;background:#FAFAF9;z-index:50;gap:10px}
+.header h1{font-size:22px;font-weight:800;letter-spacing:-0.5px}
+.header-sub{font-size:12px;color:#78716C;margin-top:2px}
+.btn-add{padding:10px 16px;border-radius:12px;border:none;background:#1C1917;color:#fff;font-weight:700;font-size:14px;font-family:'Outfit';cursor:pointer;white-space:nowrap;flex-shrink:0}
+.btn-add:active{transform:scale(0.96)}
+.cat-bar{display:flex;gap:5px;padding:8px 16px;overflow-x:auto;border-bottom:1px solid #E7E5E4;background:#FDFCFB}
+.cat-f{padding:5px 10px;border-radius:18px;font-size:11px;font-weight:600;font-family:'Outfit';cursor:pointer;white-space:nowrap;flex-shrink:0}
+.year-bar{display:flex;gap:6px;padding:8px 16px;background:#FDFCFB;border-bottom:1px solid #E7E5E4}
+.year-btn{padding:5px 14px;border-radius:8px;font-size:12px;font-weight:600;font-family:'Outfit';cursor:pointer;border:none}
+.year-box{margin:10px 16px;padding:14px;background:#fff;border:1px solid #E7E5E4;border-radius:12px}
+.year-box-title{font-size:15px;font-weight:700;margin-bottom:8px}
+.year-row{display:flex;justify-content:space-between;font-size:13px;margin-bottom:3px}
+.year-cats{margin-top:8px;border-top:1px solid #F0EEED;padding-top:8px}
+.year-cat-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;font-size:13px}
+.alert-box{margin:10px 16px 0;padding:12px 14px;background:#FFFBEB;border:1px solid #FDE68A;border-radius:12px}
+.alert-title{font-size:13px;font-weight:700;color:#92400E;margin-bottom:6px}
+.alert-item{padding:5px 10px;border-radius:8px;margin-bottom:3px;border-left:3px solid;font-size:13px;display:flex;flex-wrap:wrap;gap:2px}
+.list{padding:4px 16px 100px}
+.empty{text-align:center;padding:60px 20px;color:#A8A29E;font-size:15px;line-height:1.6}
+.month-block{margin-top:16px}
+.month-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px;flex-wrap:wrap;gap:4px}
+.month-name{font-size:13px;font-weight:700;color:#44403C;text-transform:uppercase;letter-spacing:1px}
+.month-stats{display:flex;gap:8px;font-size:11px}
+.month-summary{display:flex;gap:10px;padding:6px 10px;flex-wrap:wrap;border-top:1px dashed #E7E5E4;margin-top:4px}
+.month-total{padding:6px 10px;background:#F5F5F4;border-radius:8px;margin-top:2px;font-size:12px;display:flex;justify-content:space-between}
+.row{display:flex;align-items:center;padding:9px 8px;border-radius:10px;margin-bottom:2px;gap:6px}
+.row-normal{background:#FAFAF9;border-left:4px solid #E7E5E4}
+.row-soon{background:#FFF7ED;border-left:4px solid #FB923C}
+.row-today{background:#FEF3C7;border-left:4px solid #F59E0B}
+.row-overdue{background:#FEE2E2;border-left:4px solid #EF4444}
+.row-done{background:#F5F5F4;border-left:4px solid #D6D3D1}
+.check{width:24px;height:24px;border-radius:7px;border:2.5px solid;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;padding:0;font-size:14px;font-weight:700;line-height:1}
+.row-content{display:flex;align-items:center;gap:5px;flex:1;cursor:pointer;flex-wrap:wrap;font-size:13px}
+.r-bal{font-size:11px;font-weight:700;flex-shrink:0;white-space:nowrap}
+.badge{font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;flex-shrink:0}
+.row-extra{font-size:11px;color:#78716C;margin-left:29px;margin-top:-2px;margin-bottom:4px;display:flex;gap:8px;flex-wrap:wrap}
+.overlay{position:fixed;inset:0;background:rgba(28,25,23,0.45);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:100;padding:16px}
+.modal{background:#fff;border-radius:16px;width:100%;max-width:420px;box-shadow:0 20px 40px rgba(0,0,0,0.15);overflow:hidden;max-height:90vh;overflow-y:auto}
+.m-head{display:flex;justify-content:space-between;align-items:center;padding:16px 20px 12px;border-bottom:1px solid #E7E5E4}
+.m-title{font-size:18px;font-weight:700}
+.x-btn{width:30px;height:30px;border-radius:8px;border:none;background:#F5F5F4;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;color:#78716C}
+.m-body{padding:12px 20px 16px}
+.m-foot{display:flex;align-items:center;padding:10px 20px 16px;gap:8px}
+.label{display:block;font-size:11px;font-weight:700;color:#78716C;margin-bottom:4px;margin-top:14px;text-transform:uppercase;letter-spacing:0.5px}
+.input{width:100%;padding:10px 12px;border-radius:10px;border:2px solid #E7E5E4;font-size:14px;font-family:'Outfit';outline:none;box-sizing:border-box;color:#1C1917}
+.input:focus{border-color:#1C1917}
+.amt-wrap{position:relative}
+.amt-suffix{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:14px;font-weight:600;color:#A8A29E;pointer-events:none}
+.cat-row{display:flex;gap:6px;flex-wrap:wrap}
+.cat-chip{padding:6px 12px;border-radius:20px;font-size:12px;font-family:'Outfit';cursor:pointer;white-space:nowrap}
+.btn-save{padding:10px 22px;border-radius:10px;border:none;background:#1C1917;color:#fff;cursor:pointer;font-weight:700;font-size:14px;font-family:'Outfit'}
+.btn-cancel{padding:10px 18px;border-radius:10px;border:2px solid #E7E5E4;background:#fff;cursor:pointer;font-weight:600;font-size:14px;font-family:'Outfit';color:#78716C}
+.btn-del{padding:10px 18px;border-radius:10px;border:2px solid #FECACA;background:#FEF2F2;cursor:pointer;font-weight:600;font-size:14px;font-family:'Outfit';color:#DC2626}
+.sync-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:4px}
+.sync-bar{font-size:11px;color:#78716C;padding:4px 16px;text-align:right;background:#FDFCFB;border-bottom:1px solid #E7E5E4}
+.voice-btn{width:36px;height:36px;border-radius:50%;border:2px solid #E7E5E4;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;transition:all .2s}
+.voice-btn.active{background:#DC2626;border-color:#DC2626;animation:pulse 1s infinite}
+.voice-row{display:flex;gap:8px;align-items:center}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+.loc-wrap{position:relative}
+.loc-list{position:absolute;top:100%;left:0;right:0;background:#fff;border:2px solid #E7E5E4;border-top:none;border-radius:0 0 10px 10px;z-index:10;max-height:150px;overflow-y:auto}
+.loc-item{padding:10px 12px;cursor:pointer;font-size:14px;border-bottom:1px solid #F5F5F4}
+.loc-item:hover,.loc-item:active{background:#F5F5F4}
+.row-half{display:flex;gap:10px}
+.row-half>div{flex:1}
+/* ── Tab Bar ── */
+.tab-bar{position:fixed;bottom:0;left:0;right:0;max-width:600px;margin:0 auto;display:flex;background:#fff;border-top:2px solid #E7E5E4;z-index:60;padding-bottom:env(safe-area-inset-bottom)}
+.tab-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 0 8px;gap:3px;border:none;background:none;cursor:pointer;font-family:'Outfit';font-size:10px;font-weight:600;color:#A8A29E;transition:color .15s}
+.tab-btn.active{color:#DC2626}
+.tab-btn .tab-icon{font-size:22px;line-height:1}
+/* ── Routes View ── */
+.routes-view{padding:0 0 90px;min-height:100vh}
+.routes-header{padding:20px 16px 14px;border-bottom:2px solid #E7E5E4;position:sticky;top:0;background:#FAFAF9;z-index:50;display:flex;justify-content:space-between;align-items:flex-end}
+.routes-title{font-size:22px;font-weight:800;letter-spacing:-0.5px}
+.routes-count{font-size:12px;color:#78716C;margin-top:2px}
+.route-card{margin:12px 16px 0;border-radius:14px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.07)}
+.route-card-head{padding:12px 16px 10px;display:flex;justify-content:space-between;align-items:flex-start}
+.route-card-body{padding:0 16px 14px;background:#fff}
+.route-urgency-bar{height:4px}
+.rc-date{font-size:22px;font-weight:800;font-family:'JetBrains Mono',monospace;letter-spacing:-0.5px}
+.rc-amount{font-size:18px;font-weight:700;font-family:'JetBrains Mono',monospace}
+.rc-location{font-size:16px;font-weight:600;margin-top:6px;display:flex;align-items:center;gap:6px}
+.rc-desc{font-size:13px;color:#78716C;margin-top:4px}
+.rc-time{font-size:13px;font-weight:600;display:flex;align-items:center;gap:4px;margin-top:6px}
+.rc-done-btn{padding:8px 18px;border-radius:10px;border:none;background:#1C1917;color:#fff;font-weight:700;font-size:13px;font-family:'Outfit';cursor:pointer;margin-top:12px;width:100%}
+.rc-done-btn:active{transform:scale(0.97)}
+.routes-empty{text-align:center;padding:80px 20px;color:#A8A29E;font-size:15px;line-height:1.8}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBYfbqqi3l1uhS4jv60s7nZ6dDM-mZIhtg",
+  authDomain: "zlecenia-d91d7.firebaseapp.com",
+  projectId: "zlecenia-d91d7",
+  storageBucket: "zlecenia-d91d7.firebasestorage.app",
+  messagingSenderId: "985944934443",
+  appId: "1:985944934443:web:f96129b8400b52e967826e"
+};
+
+let db = null;
+try {
+  firebase.initializeApp(firebaseConfig);
+  db = firebase.firestore();
+  db.enablePersistence({ synchronizeTabs: true }).catch(() => {});
+} catch(e) {}
+
+const MONTHS_PL = ["Styczeń","Luty","Marzec","Kwiecień","Maj","Czerwiec","Lipiec","Sierpień","Wrzesień","Październik","Listopad","Grudzień"];
+const CATEGORIES = [
+  { id: "truck", name: "Ciężarówka", color: "#DC2626", bg: "#FEE2E2", icon: "🚛" },
+  { id: "home", name: "Dom / Mieszkanie", color: "#2563EB", bg: "#DBEAFE", icon: "🏠" },
+  { id: "car", name: "Samochód osobowy", color: "#059669", bg: "#D1FAE5", icon: "🚗" },
+  { id: "robert", name: "Robert", color: "#7C3AED", bg: "#EDE9FE", icon: "👦" },
+  { id: "other", name: "Inne", color: "#A16207", bg: "#FEF9C3", icon: "📋" },
+];
+const DEFAULT_LOCATIONS = ["Południowa", "Łozienica", "Zalando"];
+
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function toISO(d) { return d.toISOString().slice(0, 10); }
+function parseD(s) { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); }
+function fmtDate(s) { const d = parseD(s); return `${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getFullYear()).slice(2)}`; }
+function fmtMoney(n) { return n.toFixed(2).replace('.', ',') + " zł"; }
+function fmtShort(n) { return Number.isInteger(n) ? n + " zł" : n.toFixed(2).replace('.', ',') + " zł"; }
+function monthKey(s) { return s.slice(0, 7); }
+function yearKey(s) { return s.slice(0, 4); }
+function monthLabel(mk) { const [y, m] = mk.split('-').map(Number); return `${MONTHS_PL[m - 1]} ${y}`; }
+function getCat(id) { return CATEGORIES.find(c => c.id === id) || CATEGORIES[3]; }
+function currentYear() { return String(new Date().getFullYear()); }
+
+function exportToCalendar(entry) {
+  const [y, m, d] = entry.date.split('-').map(Number);
+  const [hh, mm] = entry.time ? entry.time.split(':').map(Number) : [8, 0];
+  const pad = n => String(n).padStart(2, '0');
+  const dtStart = `${y}${pad(m)}${pad(d)}T${pad(hh)}${pad(mm)}00`;
+  const dtEnd   = `${y}${pad(m)}${pad(d)}T${pad(hh+1 < 24 ? hh+1 : 23)}${pad(mm)}00`;
+  const cat = getCat(entry.cat);
+  const summary = `${cat.icon} ${entry.desc || cat.name}${entry.location ? ' · ' + entry.location : ''} (${fmtMoney(entry.amount)})`;
+  const dtstamp = new Date().toISOString().replace(/[-:]/g,'').slice(0,15) + 'Z';
+
+  // Absolute datetimes at 19:00 for 3, 2, 1 days before
+  const eventDate = new Date(y, m - 1, d);
+  const alarms = [3, 2, 1].map(daysBefore => {
+    const rd = new Date(eventDate);
+    rd.setDate(rd.getDate() - daysBefore);
+    const ry = rd.getFullYear();
+    const rm = pad(rd.getMonth() + 1);
+    const rdd = pad(rd.getDate());
+    const label = daysBefore === 1 ? 'Jutro' : `Za ${daysBefore} dni`;
+    return [
+      'BEGIN:VALARM',
+      'TRIGGER;VALUE=DATE-TIME:' + `${ry}${rm}${rdd}T190000`,
+      'ACTION:DISPLAY',
+      `DESCRIPTION:${label}: ${summary}`,
+      'END:VALARM',
+    ].join('\r\n');
+  }).join('\r\n');
+
+  const ics = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Zlecenia//PL',
+    'CALSCALE:GREGORIAN',
+    'BEGIN:VEVENT',
+    `UID:${entry.id}@zlecenia`,
+    `DTSTAMP:${dtstamp}`,
+    `DTSTART;TZID=Europe/Warsaw:${dtStart}`,
+    `DTEND;TZID=Europe/Warsaw:${dtEnd}`,
+    `SUMMARY:${summary}`,
+    entry.location ? `LOCATION:${entry.location}` : '',
+    alarms,
+    'END:VEVENT',
+    'END:VCALENDAR',
+  ].filter(Boolean).join('\r\n');
+
+  // Otwórz bezpośrednio w kalendarzu bez zapisywania pliku
+  const dataUri = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(ics);
+  const a = document.createElement('a');
+  a.href = dataUri;
+  a.download = `zlecenie-${entry.date}.ics`;
+  // Na iOS próbuj otworzyć bezpośrednio
+  if (/iPad|iPhone|iPod/.test(navigator.userAgent)) {
+    window.open(dataUri);
+  } else {
+    a.click();
+  }
+}
+
+function daysUntil(dateStr) {
+  const now = new Date(); now.setHours(0,0,0,0);
+  const t = parseD(dateStr); t.setHours(0,0,0,0);
+  return Math.ceil((t - now) / 86400000);
+}
+function urgency(dateStr, done) {
+  if (done) return "done";
+  const d = daysUntil(dateStr);
+  if (d < 0) return "overdue";
+  if (d === 0) return "today";
+  if (d <= 7) return "soon";
+  return "normal";
+}
+
+// ── ntfy Notifications ──
+const NTFY_CHANNEL = "zlecenia-matys040686_aranik";
+
+async function sendNtfy(title, message, priority = 3) {
+  try {
+    await fetch(`https://ntfy.sh/${NTFY_CHANNEL}`, {
+      method: "POST",
+      headers: {
+        "Title": title,
+        "Priority": String(priority),
+        "Tags": "truck",
+        "Content-Type": "text/plain",
+      },
+      body: message,
+    });
+  } catch(e) {}
+}
+
+function checkAndSendReminders(entries) {
+  const pending = entries.filter(e => !e.done);
+  pending.forEach(entry => {
+    const d = daysUntil(entry.date);
+    if (d === 3 || d === 2 || d === 1) {
+      const cat = getCat(entry.cat);
+      const label = d === 1 ? "JUTRO" : `ZA ${d} DNI`;
+      const title = `${label}: ${cat.icon} ${entry.desc || cat.name}`;
+      const msg = [
+        entry.location ? `📍 ${entry.location}` : null,
+        entry.time ? `🕐 ${entry.time}` : null,
+        `💰 ${fmtMoney(entry.amount)}`,
+        `📅 ${fmtDate(entry.date)}`,
+      ].filter(Boolean).join("\n");
+      sendNtfy(title, msg, d === 1 ? 4 : 3);
+    }
+  });
+}
+
+function scheduleReminderCheck(entries) {
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const lastCheck = localStorage.getItem("ntfy-last-check");
+  const now = new Date();
+  const target = new Date();
+  target.setHours(19, 0, 0, 0);
+
+  if (lastCheck === todayStr) {
+    // Już wysłano dziś — zaplanuj na jutro 19:00
+    const tomorrow = new Date(target);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    const msUntil = tomorrow - now;
+    setTimeout(() => scheduleReminderCheck(entries), msUntil);
+    return;
+  }
+
+  if (now >= target) {
+    // Po 19:00 — wyślij teraz
+    localStorage.setItem("ntfy-last-check", todayStr);
+    checkAndSendReminders(entries);
+    // Zaplanuj kolejny na jutro 19:00
+    const tomorrow = new Date(target);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    setTimeout(() => scheduleReminderCheck(entries), tomorrow - new Date());
+  } else {
+    // Przed 19:00 — czekaj
+    const msUntil = target - now;
+    setTimeout(() => {
+      localStorage.setItem("ntfy-last-check", new Date().toISOString().slice(0, 10));
+      checkAndSendReminders(entries);
+      scheduleReminderCheck(entries);
+    }, msUntil);
+  }
+}
+
+// ── Voice Parser ──
+function parseVoiceInput(text) {
+  const result = { desc: text, date: null, time: null, amount: null };
+  let remaining = text.toLowerCase();
+
+  // ── Amount: "pięćset", "tysiąc dwieście", "1500 złotych", "500 zł", "500,50" ──
+  const wordNums = {
+    "zero":0,"jeden":1,"jedna":1,"jedno":1,"dwa":2,"dwie":2,"trzy":3,"cztery":4,
+    "pięć":5,"sześć":6,"siedem":7,"osiem":8,"dziewięć":9,"dziesięć":10,
+    "jedenaście":11,"dwanaście":12,"trzynaście":13,"czternaście":14,"piętnaście":15,
+    "szesnaście":16,"siedemnaście":17,"osiemnaście":18,"dziewiętnaście":19,
+    "dwadzieścia":20,"trzydzieści":30,"czterdzieści":40,"pięćdziesiąt":50,
+    "sześćdziesiąt":60,"siedemdziesiąt":70,"osiemdziesiąt":80,"dziewięćdziesiąt":90,
+    "sto":100,"dwieście":200,"trzysta":300,"czterysta":400,"pięćset":500,
+    "sześćset":600,"siedemset":700,"osiemset":800,"dziewięćset":900,
+    "tysiąc":1000,"dwa tysiące":2000,"trzy tysiące":3000,"cztery tysiące":4000,"pięć tysięcy":5000,
+  };
+  // Try numeric first: "500", "1500,50", "1 500"
+  const numMatch = remaining.match(/(\d[\d\s]*(?:[,\.]\d{1,2})?)\s*(?:zł|złotych|złoty)?/);
+  if (numMatch) {
+    const numStr = numMatch[1].replace(/\s/g,'').replace(',','.');
+    const n = parseFloat(numStr);
+    if (!isNaN(n) && n > 0 && n < 100000) {
+      result.amount = n;
+      remaining = remaining.replace(numMatch[0], ' ').trim();
+    }
+  }
+  // Try word numbers if no numeric found
+  if (!result.amount) {
+    // Sort by length desc to match longer phrases first (e.g. "dwa tysiące" before "dwa")
+    const sorted = Object.entries(wordNums).sort((a,b) => b[0].length - a[0].length);
+    let total = 0;
+    let found = false;
+    let temp = remaining;
+    for (const [word, val] of sorted) {
+      if (temp.includes(word)) {
+        total += val;
+        temp = temp.replace(word, ' ');
+        found = true;
+      }
+    }
+    if (found && total > 0) {
+      result.amount = total;
+      remaining = temp.replace(/\s+/g,' ').trim();
+    }
+  }
+
+  // ── Date ──
+  const today = new Date(); today.setHours(0,0,0,0);
+  const addDays = (d, n) => { const r = new Date(d); r.setDate(r.getDate()+n); return r; };
+  const toISO = d => d.toISOString().slice(0,10);
+
+  const dateWords = [
+    { re: /\bpojutrze\b/, fn: () => addDays(today,2) },
+    { re: /\bjutro\b/, fn: () => addDays(today,1) },
+    { re: /\bdzisiaj\b|\bdziś\b|\bdzis\b/, fn: () => today },
+    { re: /\bprzedwczoraj\b/, fn: () => addDays(today,-2) },
+    { re: /\bwczoraj\b/, fn: () => addDays(today,-1) },
+    { re: /\bw\s+(?:poniedzia[łl]ek|pon\b)/, fn: () => { const d=new Date(today); const diff=(1-d.getDay()+7)%7||7; d.setDate(d.getDate()+diff); return d; } },
+    { re: /\bwe?\s+wtorek\b/, fn: () => { const d=new Date(today); const diff=(2-d.getDay()+7)%7||7; d.setDate(d.getDate()+diff); return d; } },
+    { re: /\bw\s+[sś]rod[ęe]\b/, fn: () => { const d=new Date(today); const diff=(3-d.getDay()+7)%7||7; d.setDate(d.getDate()+diff); return d; } },
+    { re: /\bw\s+czwartek\b/, fn: () => { const d=new Date(today); const diff=(4-d.getDay()+7)%7||7; d.setDate(d.getDate()+diff); return d; } },
+    { re: /\bw\s+pi[ąa]tek\b/, fn: () => { const d=new Date(today); const diff=(5-d.getDay()+7)%7||7; d.setDate(d.getDate()+diff); return d; } },
+    { re: /\bw\s+sobot[ęe]\b/, fn: () => { const d=new Date(today); const diff=(6-d.getDay()+7)%7||7; d.setDate(d.getDate()+diff); return d; } },
+    { re: /\bw\s+niedziel[ęe]\b/, fn: () => { const d=new Date(today); const diff=(0-d.getDay()+7)%7||7; d.setDate(d.getDate()+diff); return d; } },
+  ];
+  for (const { re, fn } of dateWords) {
+    if (re.test(remaining)) {
+      result.date = toISO(fn());
+      remaining = remaining.replace(re, ' ').trim();
+      break;
+    }
+  }
+  // numeric date "5 marca", "15 maja 2026"
+  if (!result.date) {
+    const monthsMap = {
+      "stycz":0,"luty":1,"lut":1,"marc":2,"kwie":3,"maj":4,"czerw":5,
+      "lipc":6,"sierp":7,"wrze":8,"paźd":9,"listop":10,"grudz":11
+    };
+    const dmRe = /(\d{1,2})\s+([a-ząćęłńóśźż]+)(?:\s+(\d{4}))?/;
+    const dmMatch = remaining.match(dmRe);
+    if (dmMatch) {
+      const day = parseInt(dmMatch[1]);
+      const mStr = dmMatch[2].toLowerCase();
+      const year = dmMatch[3] ? parseInt(dmMatch[3]) : today.getFullYear();
+      const mIdx = Object.keys(monthsMap).find(k => mStr.startsWith(k));
+      if (mIdx !== undefined && day >= 1 && day <= 31) {
+        const d = new Date(year, monthsMap[mIdx], day);
+        if (!isNaN(d)) { result.date = toISO(d); remaining = remaining.replace(dmMatch[0],' ').trim(); }
+      }
+    }
+  }
+
+  // ── Time: "o czternastej", "o 14:30", "o ósmej trzydzieści", "o 8 rano" ──
+  const hourWords = {
+    "pierwszej":1,"drugiej":2,"trzeciej":3,"czwartej":4,"piątej":5,"szóstej":6,
+    "siódmej":7,"ósmej":8,"dziewiątej":9,"dziesiątej":10,"jedenastej":11,
+    "dwunastej":12,"trzynastej":13,"czternastej":14,"piętnastej":15,"szesnastej":16,
+    "siedemnastej":17,"osiemnastej":18,"dziewiętnastej":19,"dwudziestej":20,
+    "dwudziestej pierwszej":21,"dwudziestej drugiej":22,"dwudziestej trzeciej":23,
+    "dwunastej w nocy":0,"północy":0,
+  };
+  const minWords = {
+    "zero":0,"pięć":5,"dziesięć":10,"piętnaście":15,"dwadzieścia":20,
+    "dwadzieścia pięć":25,"trzydzieści":30,"trzydzieści pięć":35,
+    "czterdzieści":40,"czterdzieści pięć":45,"pięćdziesiąt":50,"pięćdziesiąt pięć":55,
+  };
+  let timeFound = false;
+  // numeric time "o 14:30" or "14:30"
+  const timeNumRe = /\bo?\s*(\d{1,2})[:\.](\d{2})\b/;
+  const timeNumMatch = remaining.match(timeNumRe);
+  if (timeNumMatch) {
+    const h = parseInt(timeNumMatch[1]), m = parseInt(timeNumMatch[2]);
+    if (h>=0&&h<=23&&m>=0&&m<=59) {
+      result.time = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`;
+      remaining = remaining.replace(timeNumMatch[0],' ').trim();
+      timeFound = true;
+    }
+  }
+  if (!timeFound) {
+    const sortedHours = Object.entries(hourWords).sort((a,b)=>b[0].length-a[0].length);
+    for (const [hw, hv] of sortedHours) {
+      const hRe = new RegExp(`\\bo\\s+${hw}\\b`);
+      if (hRe.test(remaining)) {
+        let mins = 0;
+        let tempR = remaining.replace(hRe,' ');
+        const sortedMins = Object.entries(minWords).sort((a,b)=>b[0].length-a[0].length);
+        for (const [mw, mv] of sortedMins) {
+          if (tempR.includes(mw)) { mins = mv; tempR = tempR.replace(mw,' '); break; }
+        }
+        result.time = `${String(hv).padStart(2,'0')}:${String(mins).padStart(2,'0')}`;
+        remaining = tempR.trim();
+        timeFound = true;
+        break;
+      }
+    }
+  }
+  // "rano" / "wieczorem" modifier for ambiguous times
+  if (!timeFound) {
+    const ranoRe = /\bo?\s*(\d{1,2})\s+rano\b/;
+    const wiecRe = /\bo?\s*(\d{1,2})\s+(?:wieczorem|po po[łl]udniu|po poludniu)\b/;
+    const rmatch = remaining.match(ranoRe);
+    const wmatch = remaining.match(wiecRe);
+    if (rmatch) {
+      result.time = `${String(parseInt(rmatch[1])).padStart(2,'0')}:00`;
+      remaining = remaining.replace(rmatch[0],' ').trim();
+    } else if (wmatch) {
+      let h = parseInt(wmatch[1]); if (h < 12) h += 12;
+      result.time = `${String(h).padStart(2,'0')}:00`;
+      remaining = remaining.replace(wmatch[0],' ').trim();
+    }
+  }
+
+  // ── Clean up remaining text → desc ──
+  remaining = remaining
+    .replace(/\bzłotych\b|\bzłoty\b|\bzł\b|\bgolden\b/g,'')
+    .replace(/\bo\b/g,'')
+    .replace(/\s+/g,' ')
+    .trim();
+  // Capitalize first letter
+  result.desc = remaining.charAt(0).toUpperCase() + remaining.slice(1);
+
+  return result;
+}
+
+// ── Voice Input Hook ──
+function useVoice(onResult) {
+  const [listening, setListening] = useState(false);
+  const recRef = useRef(null);
+  const start = () => {
+    try {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { alert("Twoja przeglądarka nie obsługuje wprowadzania głosowego"); return; }
+      const rec = new SR();
+      rec.lang = "pl-PL";
+      rec.continuous = false;
+      rec.interimResults = false;
+      rec.onresult = (e) => {
+        const text = e.results[0][0].transcript;
+        const parsed = parseVoiceInput(text);
+        onResult(parsed);
+        setListening(false);
+      };
+      rec.onerror = () => setListening(false);
+      rec.onend = () => setListening(false);
+      recRef.current = rec;
+      rec.start();
+      setListening(true);
+    } catch { alert("Błąd mikrofonu"); }
+  };
+  const stop = () => { try { recRef.current?.stop(); } catch {} setListening(false); };
+  return { listening, toggle: () => listening ? stop() : start() };
+}
+
+// ── Location Input ──
+function LocationInput({ value, onChange, locations }) {
+  const [open, setOpen] = useState(false);
+  const [filter, setFilter] = useState(value || "");
+  const ref = useRef(null);
+
+  useEffect(() => { setFilter(value || ""); }, [value]);
+
+  const filtered = locations.filter(l => l.toLowerCase().includes(filter.toLowerCase()));
+  const showAdd = filter.trim() && !locations.some(l => l.toLowerCase() === filter.trim().toLowerCase());
+
+  return (
+    <div className="loc-wrap">
+      <input ref={ref} value={filter} className="input" placeholder="Wybierz lub wpisz lokalizację..."
+        onChange={e => { setFilter(e.target.value); onChange(e.target.value); setOpen(true); }}
+        onFocus={() => setOpen(true)}
+        onBlur={() => setTimeout(() => setOpen(false), 200)} />
+      {open && (filtered.length > 0 || showAdd) && (
+        <div className="loc-list">
+          {filtered.map(l => (
+            <div key={l} className="loc-item" onMouseDown={() => { onChange(l); setFilter(l); setOpen(false); }}>{l}</div>
+          ))}
+          {showAdd && (
+            <div className="loc-item" style={{color:"#2563EB",fontWeight:600}} onMouseDown={() => { onChange(filter.trim()); setOpen(false); }}>
+              + Dodaj „{filter.trim()}"
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ── Amount Input ──
+function AmountInput({ value, onChange }) {
+  const [raw, setRaw] = useState(value ? String(value).replace('.', ',') : "");
+  const handleChange = (e) => {
+    let v = e.target.value.replace(/[^0-9,\.]/g, '').replace('.', ',');
+    const parts = v.split(',');
+    if (parts.length > 2) v = parts[0] + ',' + parts.slice(1).join('');
+    if (parts.length === 2 && parts[1].length > 2) v = parts[0] + ',' + parts[1].slice(0, 2);
+    setRaw(v);
+    const num = parseFloat(v.replace(',', '.'));
+    onChange(isNaN(num) ? 0 : num);
+  };
+  return (
+    <div className="amt-wrap">
+      <input inputMode="decimal" value={raw} onChange={handleChange}
+        className="input" style={{paddingRight:36}} placeholder="0,00" />
+      <span className="amt-suffix">zł</span>
+    </div>
+  );
+}
+
+// ── Entry Form Modal ──
+function EntryForm({ entry, onSave, onDelete, onClose, customLocations }) {
+  const isEdit = !!entry?.id;
+  const [date, setDate] = useState(entry?.date || toISO(new Date()));
+  const [amount, setAmount] = useState(entry?.amount || 0);
+  const [desc, setDesc] = useState(entry?.desc || "");
+  const [cat, setCat] = useState(entry?.cat || "truck");
+  const [location, setLocation] = useState(entry?.location || "");
+  const [time, setTime] = useState(entry?.time || "");
+
+  const allLocations = [...new Set([...DEFAULT_LOCATIONS, ...customLocations])].sort();
+  const [voiceHint, setVoiceHint] = useState(null);
+
+  const voice = useVoice((parsed) => {
+    const hints = [];
+    if (parsed.date) { setDate(parsed.date); hints.push("📅 data"); }
+    if (parsed.time) { setTime(parsed.time); hints.push("🕐 godzina"); }
+    if (parsed.amount) { setAmount(parsed.amount); hints.push("💰 kwota"); }
+    if (parsed.desc) { setDesc(prev => prev ? prev + " " + parsed.desc : parsed.desc); hints.push("📝 opis"); }
+    if (hints.length) { setVoiceHint("Rozpoznano: " + hints.join(", ")); setTimeout(() => setVoiceHint(null), 3000); }
+  });
+
+  const save = () => {
+    if (!amount || !date) return;
+    const e = { id: entry?.id || uid(), date, amount, desc: desc.trim(), cat, done: entry?.done || false };
+    if (cat === "truck") { e.location = location; e.time = time; }
+    onSave(e);
+    onClose();
+  };
+
+  return (
+    <div className="overlay" onClick={onClose}>
+      <div className="modal" onClick={e => e.stopPropagation()}>
+        <div className="m-head">
+          <span className="m-title">{isEdit ? "Edytuj" : "Nowe zlecenie"}</span>
+          <button onClick={onClose} className="x-btn">✕</button>
+        </div>
+        <div className="m-body">
+          <label className="label">Kategoria</label>
+          <div className="cat-row">
+            {CATEGORIES.map(c => (
+              <button key={c.id} onClick={() => setCat(c.id)} className="cat-chip" style={{
+                background: cat === c.id ? c.color : c.bg,
+                color: cat === c.id ? "#fff" : c.color,
+                border: `2px solid ${c.color}`,
+                fontWeight: cat === c.id ? 700 : 500,
+              }}>{c.icon} {c.name}</button>
+            ))}
+          </div>
+
+          <label className="label">Data</label>
+          <input type="date" value={date} onChange={e => setDate(e.target.value)} className="input" />
+
+          {cat === "truck" && (
+            <>
+              <div className="row-half">
+                <div>
+                  <label className="label">Miejsce startu</label>
+                  <LocationInput value={location} onChange={setLocation} locations={allLocations} />
+                </div>
+                <div>
+                  <label className="label">Godzina</label>
+                  <input type="time" value={time} onChange={e => setTime(e.target.value)} className="input" />
+                </div>
+              </div>
+            </>
+          )}
+
+          <label className="label">Kwota</label>
+          <AmountInput value={amount} onChange={setAmount} />
+
+          <label className="label">Opis</label>
+          <div className="voice-row">
+            <input value={desc} onChange={e => setDesc(e.target.value)} className="input" style={{flex:1}}
+              placeholder="np. trasa Poznań–Berlin" onKeyDown={e => e.key === 'Enter' && save()} />
+            <button onClick={voice.toggle} className={`voice-btn ${voice.listening ? 'active' : ''}`}
+              title="Wprowadzanie głosowe — powiedz np. 'trasa Poznań Berlin jutro o czternastej pięćset złotych'">
+              {voice.listening ? "⏹" : "🎤"}
+            </button>
+          </div>
+          {voice.listening && (
+            <div style={{fontSize:11,color:"#DC2626",marginTop:4,fontStyle:"italic",animation:"pulse 1s infinite"}}>
+              🎤 Słucham... powiedz datę, godzinę, kwotę i opis
+            </div>
+          )}
+          {voiceHint && !voice.listening && (
+            <div style={{fontSize:11,color:"#16A34A",marginTop:4,padding:"4px 8px",background:"#F0FDF4",borderRadius:6,border:"1px solid #BBF7D0"}}>
+              ✓ {voiceHint}
+            </div>
+          )}
+        </div>
+        <div className="m-foot">
+          {isEdit && <button onClick={() => { onDelete(entry.id); onClose(); }} className="btn-del">Usuń</button>}
+          <div style={{flex:1}} />
+          <button onClick={onClose} className="btn-cancel">Anuluj</button>
+          <button onClick={save} className="btn-save">{isEdit ? "Zapisz" : "Dodaj"}</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Year Summary ──
+function YearSummary({ year, entries }) {
+  const ye = entries.filter(e => yearKey(e.date) === year);
+  const done = ye.filter(e => e.done);
+  const pending = ye.filter(e => !e.done);
+  const totalAll = ye.reduce((s, e) => s + e.amount, 0);
+  const totalDone = done.reduce((s, e) => s + e.amount, 0);
+  const totalPending = pending.reduce((s, e) => s + e.amount, 0);
+  const catAll = {};
+  CATEGORIES.forEach(c => { catAll[c.id] = { done: 0, pending: 0, total: 0 }; });
+  ye.forEach(e => {
+    catAll[e.cat].total += e.amount;
+    if (e.done) catAll[e.cat].done += e.amount; else catAll[e.cat].pending += e.amount;
+  });
+  return (
+    <div className="year-box">
+      <div className="year-box-title">📊 Podsumowanie {year}</div>
+      <div className="year-row">
+        <span style={{color:"#78716C"}}>Razem (rok):</span>
+        <span className="mono" style={{fontWeight:700,color:"#1C1917"}}>{fmtShort(totalAll)}</span>
+      </div>
+      <div className="year-row">
+        <span style={{color:"#78716C"}}>Zrealizowane:</span>
+        <span className="mono" style={{fontWeight:700,color:"#16A34A"}}>{fmtShort(totalDone)}</span>
+      </div>
+      <div className="year-row">
+        <span style={{color:"#78716C"}}>Zaplanowane:</span>
+        <span className="mono" style={{fontWeight:700,color:"#DC2626"}}>{fmtShort(totalPending)}</span>
+      </div>
+      <div className="year-cats">
+        {CATEGORIES.map(c => {
+          const d = catAll[c.id];
+          if (!d.total) return null;
+          return (
+            <div key={c.id} className="year-cat-row">
+              <span>{c.icon} {c.name}</span>
+              <span className="mono" style={{fontSize:12}}>
+                <span style={{fontWeight:700}}>{fmtShort(d.total)}</span>
+                {d.done > 0 && <span style={{color:"#16A34A",marginLeft:6}}>✓{fmtShort(d.done)}</span>}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// ── Setup ──
+function SetupScreen({ onConnect }) {
+  const [code, setCode] = useState("");
+  return (
+    <div className="setup">
+      <div style={{fontSize:48,marginBottom:16}}>🚛</div>
+      <h1>Zlecenia</h1>
+      <p>Wpisz kod synchronizacji — ten sam kod na telefonie, tablecie i komputerze = te same dane.</p>
+      <input value={code} onChange={e => setCode(e.target.value)} placeholder="np. janek2026"
+        onKeyDown={e => e.key === 'Enter' && code.trim() && onConnect(code.trim().toLowerCase())} />
+      <button onClick={() => code.trim() && onConnect(code.trim().toLowerCase())}>Połącz</button>
+      <div className="hint">Kod może być dowolny — to Twój prywatny identyfikator. Zapamiętaj go, bo wpisujesz go na każdym urządzeniu.</div>
+    </div>
+  );
+}
+
+// ── Main Tracker ──
+function Tracker({ syncCode }) {
+  const [entries, setEntries] = useState([]);
+  const [modal, setModal] = useState(null);
+  const [filterCat, setFilterCat] = useState(null);
+  const [showYear, setShowYear] = useState(null);
+  const [synced, setSynced] = useState(false);
+  const fromFirestore = useRef(false);
+  const debounceTimer = useRef(null);
+
+  useEffect(() => {
+    if (!db || !syncCode) return;
+    const unsub = db.collection("trackers").doc(syncCode).onSnapshot((snap) => {
+      if (snap.exists) {
+        fromFirestore.current = true;
+        try {
+          const loaded = JSON.parse(snap.data().entries || "[]");
+          setEntries(loaded);
+          scheduleReminderCheck(loaded);
+        } catch {}
+      }
+      setSynced(true);
+    }, () => { setSynced(true); });
+    return () => unsub();
+  }, [syncCode]);
+
+  useEffect(() => {
+    if (!db || !syncCode || !synced) return;
+    if (fromFirestore.current) { fromFirestore.current = false; return; }
+    if (debounceTimer.current) clearTimeout(debounceTimer.current);
+    debounceTimer.current = setTimeout(() => {
+      db.collection("trackers").doc(syncCode).set({ entries: JSON.stringify(entries), updated: Date.now() }).catch(() => {});
+    }, 500);
+  }, [entries, syncCode, synced]);
+
+  const [activeTab, setActiveTab] = useState("routes");
+
+  const saveEntry = (e) => setEntries(prev => {
+    const idx = prev.findIndex(x => x.id === e.id);
+    if (idx >= 0) { const n = [...prev]; n[idx] = e; return n; }
+    return [...prev, e];
+  });
+  const deleteEntry = (id) => setEntries(prev => prev.filter(e => e.id !== id));
+  const toggleDone = (id) => setEntries(prev => prev.map(e => e.id === id ? { ...e, done: !e.done } : e));
+
+  // custom locations from existing entries
+  const customLocations = [...new Set(entries.filter(e => e.location).map(e => e.location))];
+
+  // pending truck routes sorted soonest first
+  const pendingRoutes = [...entries]
+    .filter(e => e.cat === "truck" && !e.done)
+    .sort((a, b) => a.date.localeCompare(b.date));
+
+  return (
+    <div style={{paddingBottom:64}}>
+      <div className="sync-bar">
+        <span className="sync-dot" style={{background: synced ? "#16A34A" : "#F59E0B"}} />
+        {synced ? `Zsynchronizowano · ${syncCode}` : "Synchronizuję..."}
+        <span style={{marginLeft:8,cursor:"pointer",textDecoration:"underline"}} onClick={() => {
+          localStorage.removeItem("tracker-sync-code");
+          window.location.reload();
+        }}>zmień kod</span>
+      </div>
+
+      {/* ── ROUTES TAB ── */}
+      {activeTab === "routes" && (
+        <div className="routes-view">
+          <div className="routes-header">
+            <div>
+              <div className="routes-title">🚛 Trasy</div>
+              <div className="routes-count">
+                {pendingRoutes.length === 0 ? "Brak zaplanowanych tras" :
+                  `${pendingRoutes.length} ${pendingRoutes.length === 1 ? "zaplanowana" : pendingRoutes.length < 5 ? "zaplanowane" : "zaplanowanych"}`}
+              </div>
+            </div>
+            <button onClick={() => setModal("add")} className="btn-add">+ Nowe</button>
+          </div>
+
+          {pendingRoutes.length === 0 ? (
+            <div className="routes-empty">
+              🛣️<br/>Nie masz żadnych<br/>zaplanowanych tras.<br/>
+              <span style={{fontSize:13}}>Dodaj pierwsze zlecenie przyciskiem „+ Nowe".</span>
+            </div>
+          ) : pendingRoutes.map(entry => {
+            const urg = urgency(entry.date, entry.done);
+            const urgColors = {
+              overdue: { bar:"#EF4444", head:"#FEE2E2", badge:"⚠️ Po terminie!", badgeBg:"#DC2626" },
+              today:   { bar:"#F59E0B", head:"#FEF3C7", badge:"Dziś!", badgeBg:"#D97706" },
+              soon:    { bar:"#FB923C", head:"#FFF7ED", badge:"Wkrótce", badgeBg:"#EA580C" },
+              normal:  { bar:"#D6D3D1", head:"#F5F5F4", badge:null, badgeBg:null },
+            };
+            const uc = urgColors[urg] || urgColors.normal;
+            return (
+              <div key={entry.id} className="route-card">
+                <div className="route-urgency-bar" style={{background:uc.bar}} />
+                <div className="route-card-head" style={{background:uc.head}}>
+                  <div>
+                    <div className="rc-date">{fmtDate(entry.date)}</div>
+                    {entry.time && (
+                      <div className="rc-time">
+                        🕐 <span className="mono">{entry.time}</span>
+                      </div>
+                    )}
+                  </div>
+                  <div style={{textAlign:"right"}}>
+                    <div className="rc-amount mono">{fmtMoney(entry.amount)}</div>
+                    {uc.badge && (
+                      <div style={{marginTop:4,fontSize:11,fontWeight:700,color:"#fff",background:uc.badgeBg,padding:"2px 8px",borderRadius:6,display:"inline-block"}}>
+                        {uc.badge}
+                      </div>
+                    )}
+                  </div>
+                </div>
+                <div className="route-card-body">
+                  {entry.location && (
+                    <div className="rc-location">
+                      📍 {entry.location}
+                    </div>
+                  )}
+                  {entry.desc && <div className="rc-desc">{entry.desc}</div>}
+                  <div style={{display:"flex",gap:8,marginTop:12,flexWrap:"wrap"}}>
+                    <button className="rc-done-btn" style={{background:"#16A34A"}}
+                      onClick={() => toggleDone(entry.id)}>
+                      ✓ Zrealizowane
+                    </button>
+                    <button className="rc-done-btn" style={{background:"#2563EB",flex:"0 0 auto",width:"auto",padding:"8px 14px"}}
+                      onClick={() => exportToCalendar(entry)}
+                      title="Dodaj do kalendarza z przypomnieniem 24h przed">
+                      📅
+                    </button>
+                    <button className="rc-done-btn" style={{background:"#44403C",flex:"0 0 auto",width:"auto",padding:"8px 14px"}}
+                      onClick={() => setModal(entry)}>
+                      ✏️
+                    </button>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* ── ORDERS TAB ── */}
+      {activeTab === "orders" && (() => {
+        const sorted = [...entries].sort((a, b) => b.date.localeCompare(a.date));
+        const cy = currentYear();
+        const catYearTotals = {};
+        CATEGORIES.forEach(c => { catYearTotals[c.id] = 0; });
+        sorted.filter(e => yearKey(e.date) === cy).forEach(e => {
+          catYearTotals[e.cat] = (catYearTotals[e.cat] || 0) + e.amount;
+        });
+        const cumMap = {};
+        const catRunning = {};
+        const ascending = [...entries].sort((a, b) => a.date.localeCompare(b.date));
+        for (const e of ascending) {
+          catRunning[e.cat] = (catRunning[e.cat] || 0) + e.amount;
+          cumMap[e.id] = catRunning[e.cat];
+        }
+        const filtered = filterCat ? sorted.filter(e => e.cat === filterCat) : sorted;
+        const months = {};
+        filtered.forEach(e => { const mk = monthKey(e.date); if (!months[mk]) months[mk] = []; months[mk].push(e); });
+        const monthKeys = Object.keys(months).sort().reverse();
+        const years = [...new Set(sorted.map(e => yearKey(e.date)))].sort();
+        const alerts = sorted.filter(e => !e.done && daysUntil(e.date) <= 7).sort((a, b) => daysUntil(b.date) - daysUntil(a.date));
+        const totalPending = sorted.filter(e => !e.done).reduce((s, e) => s + e.amount, 0);
+        const totalDone = sorted.filter(e => e.done).reduce((s, e) => s + e.amount, 0);
+
+        return (
+          <>
+            <div className="header">
+              <div style={{flex:1}}>
+                <h1>Zlecenia</h1>
+                <div className="header-sub">
+                  Zaplanowane: <span className="mono" style={{fontWeight:700,color:"#1C1917",fontSize:13}}>{fmtShort(totalPending)}</span>
+                  {totalDone > 0 && <span className="mono" style={{fontWeight:600,color:"#16A34A",fontSize:12}}> · zrealizowane: {fmtShort(totalDone)}</span>}
+                </div>
+              </div>
+              <button onClick={() => setModal("add")} className="btn-add">+ Nowe</button>
+            </div>
+
+            <div className="cat-bar">
+              <button onClick={() => setFilterCat(null)} className="cat-f" style={{
+                background: !filterCat ? "#1C1917" : "#F5F5F4",
+                color: !filterCat ? "#fff" : "#78716C",
+                border: "2px solid " + (!filterCat ? "#1C1917" : "#E7E5E4")
+              }}>Wszystko</button>
+              {CATEGORIES.map(c => (
+                <button key={c.id} onClick={() => setFilterCat(filterCat === c.id ? null : c.id)} className="cat-f" style={{
+                  background: filterCat === c.id ? c.color : c.bg,
+                  color: filterCat === c.id ? "#fff" : c.color,
+                  border: `2px solid ${c.color}`,
+                }}>{c.icon} {fmtShort(catYearTotals[c.id])}</button>
+              ))}
+            </div>
+
+            {years.length > 0 && (
+              <div className="year-bar">
+                {years.map(y => (
+                  <button key={y} onClick={() => setShowYear(showYear === y ? null : y)} className="year-btn" style={{
+                    background: showYear === y ? "#1C1917" : "#F5F5F4",
+                    color: showYear === y ? "#fff" : "#57534E",
+                  }}>📊 {y}</button>
+                ))}
+              </div>
+            )}
+            {showYear && <YearSummary year={showYear} entries={sorted} />}
+
+            {alerts.length > 0 && !filterCat && (
+              <div className="alert-box">
+                <div className="alert-title">🔔 Zbliżające się terminy</div>
+                {alerts.map(e => {
+                  const d = daysUntil(e.date);
+                  const cat = getCat(e.cat);
+                  const bg = d < 0 ? "#FEE2E2" : d === 0 ? "#FEF3C7" : "#FFF7ED";
+                  const bc = d < 0 ? "#EF4444" : d === 0 ? "#F59E0B" : "#FB923C";
+                  const tc = d < 0 ? "#DC2626" : d === 0 ? "#D97706" : "#EA580C";
+                  return (
+                    <div key={e.id} className="alert-item" style={{background:bg,borderLeftColor:bc}}>
+                      <span style={{fontWeight:700,fontSize:13,color:tc}}>
+                        {d < 0 ? `${Math.abs(d)} dni po terminie!` : d === 0 ? "Dziś!" : d === 1 ? "Jutro!" : `${d} dni!`}
+                      </span>
+                      <span style={{color:"#57534E",fontSize:13}}>
+                        {" — "}{cat.icon} {e.desc || "bez opisu"}, <b className="mono">{fmtMoney(e.amount)}</b>
+                        {e.location && <span> · 📍{e.location}</span>}
+                        {e.time && <span> · 🕐{e.time}</span>}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            <div className="list">
+              {monthKeys.length === 0 && <div className="empty">Brak wpisów.<br/>Dodaj pierwsze zlecenie przyciskiem „+ Nowe".</div>}
+              {monthKeys.map(mk => {
+                const items = months[mk];
+                const mTotal = items.filter(e => e.cat === "truck").reduce((s, e) => s + e.amount, 0);
+                const mDone = items.filter(e => e.done).reduce((s, e) => s + e.amount, 0);
+                return (
+                  <div key={mk} className="month-block">
+                    <div className="month-head">
+                      <span className="month-name">{monthLabel(mk)}</span>
+                      <span className="month-stats mono">
+                        <span style={{fontWeight:700,color:"#1C1917"}}>{fmtShort(mTotal)}</span>
+                      </span>
+                    </div>
+
+                    {items.map(entry => {
+                      const urg = urgency(entry.date, entry.done);
+                      const cat = getCat(entry.cat);
+                      const cum = cumMap[entry.id];
+                      return (
+                        <React.Fragment key={entry.id}>
+                          <div className={`row row-${urg}`} style={{flexWrap:"wrap"}}>
+                            <button onClick={() => toggleDone(entry.id)} className="check" style={{
+                              background: entry.done ? cat.color : "#fff",
+                              borderColor: entry.done ? cat.color : (urg==="overdue"?"#EF4444":urg==="today"?"#F59E0B":urg==="soon"?"#FB923C":"#D6D3D1"),
+                              color: "#fff",
+                              alignSelf: "flex-start",
+                              marginTop: 2,
+                            }}>{entry.done ? "✓" : ""}</button>
+                            <div style={{flex:1,minWidth:0}}>
+                              <div className="row-content" style={{
+                                textDecoration: entry.done ? "line-through" : "none",
+                                color: entry.done ? "#A8A29E" : "#1C1917",
+                              }} onClick={() => setModal(entry)}>
+                                <span style={{fontSize:15,marginRight:2}}>{cat.icon}</span>
+                                <span className="mono" style={{fontWeight:600,fontSize:12,flexShrink:0}}>{fmtDate(entry.date)}</span>
+                                {entry.time && <span className="mono" style={{fontSize:11,color: entry.done ? "#A8A29E" : "#78716C",flexShrink:0}}>{entry.time}</span>}
+                                <span style={{color:"#D6D3D1",flexShrink:0}}>—</span>
+                                <span className="mono" style={{fontWeight:700,fontSize:14,flexShrink:0}}>{fmtMoney(entry.amount)}</span>
+                                {entry.desc && <span style={{color: entry.done ? "#A8A29E" : "#57534E",fontWeight:500,fontSize:13}}>{entry.desc}</span>}
+                              </div>
+                              {entry.location && (
+                                <div style={{
+                                  fontSize:11,
+                                  color: entry.done ? "#A8A29E" : "#78716C",
+                                  textDecoration: entry.done ? "line-through" : "none",
+                                  marginTop:2,
+                                  display:"flex",
+                                  alignItems:"center",
+                                  gap:3,
+                                  cursor:"pointer",
+                                }} onClick={() => setModal(entry)}>
+                                  📍 <span>{entry.location}</span>
+                                </div>
+                              )}
+                            </div>
+                            <div style={{display:"flex",gap:4,alignItems:"flex-start"}}>
+                              {cum !== undefined && (
+                                <span className="r-bal mono" style={{color:cat.color}}>({fmtShort(cum)})</span>
+                              )}
+                              {!entry.done && <button onClick={() => exportToCalendar(entry)} style={{background:"none",border:"none",cursor:"pointer",fontSize:15,padding:"0 2px",lineHeight:1}} title="Dodaj do kalendarza">📅</button>}
+                              {urg === "overdue" && <span className="badge" style={{background:"#FEE2E2",color:"#DC2626"}}>⚠️</span>}
+                              {urg === "today" && <span className="badge" style={{background:"#FEF3C7",color:"#D97706"}}>Dziś!</span>}
+                            </div>
+                          </div>
+                        </React.Fragment>
+                      );
+                    })}
+
+                  </div>
+                );
+              })}
+            </div>
+          </>
+        );
+      })()}
+
+      {/* ── OTHER ENTRIES TAB ── */}
+      {activeTab === "other" && (() => {
+        const otherCats = CATEGORIES.filter(c => c.id !== "truck");
+        const sorted = [...entries]
+          .filter(e => e.cat !== "truck")
+          .sort((a, b) => b.date.localeCompare(a.date));
+        const totalPending = sorted.filter(e => !e.done).reduce((s, e) => s + e.amount, 0);
+        const totalDone = sorted.filter(e => e.done).reduce((s, e) => s + e.amount, 0);
+        const months = {};
+        sorted.forEach(e => { const mk = monthKey(e.date); if (!months[mk]) months[mk] = []; months[mk].push(e); });
+        const monthKeys = Object.keys(months).sort().reverse();
+        return (
+          <>
+            <div className="header">
+              <div style={{flex:1}}>
+                <h1>Pozostałe</h1>
+                <div className="header-sub">
+                  Zaplanowane: <span className="mono" style={{fontWeight:700,color:"#1C1917",fontSize:13}}>{fmtShort(totalPending)}</span>
+                  {totalDone > 0 && <span className="mono" style={{fontWeight:600,color:"#16A34A",fontSize:12}}> · zrealizowane: {fmtShort(totalDone)}</span>}
+                </div>
+              </div>
+              <button onClick={() => setModal("add")} className="btn-add">+ Nowe</button>
+            </div>
+            <div className="list">
+              {monthKeys.length === 0 && <div className="empty">Brak wpisów.<br/>Dodaj pierwsze zlecenie przyciskiem „+ Nowe".</div>}
+              {monthKeys.map(mk => {
+                const items = months[mk];
+                const mTotal = items.reduce((s, e) => s + e.amount, 0);
+                return (
+                  <div key={mk} className="month-block">
+                    <div className="month-head">
+                      <span className="month-name">{monthLabel(mk)}</span>
+                      <span className="month-stats mono" style={{fontWeight:700,color:"#1C1917"}}>{fmtShort(mTotal)}</span>
+                    </div>
+                    {items.map(entry => {
+                      const urg = urgency(entry.date, entry.done);
+                      const cat = getCat(entry.cat);
+                      return (
+                        <div key={entry.id} className={`row row-${urg}`} style={{flexWrap:"wrap"}}>
+                          <button onClick={() => toggleDone(entry.id)} className="check" style={{
+                            background: entry.done ? cat.color : "#fff",
+                            borderColor: entry.done ? cat.color : (urg==="overdue"?"#EF4444":urg==="today"?"#F59E0B":urg==="soon"?"#FB923C":"#D6D3D1"),
+                            color:"#fff", alignSelf:"flex-start", marginTop:2,
+                          }}>{entry.done ? "✓" : ""}</button>
+                          <div style={{flex:1,minWidth:0}}>
+                            <div className="row-content" style={{
+                              textDecoration: entry.done ? "line-through" : "none",
+                              color: entry.done ? "#A8A29E" : "#1C1917",
+                            }} onClick={() => setModal(entry)}>
+                              <span style={{fontSize:15,marginRight:2}}>{cat.icon}</span>
+                              <span className="mono" style={{fontWeight:600,fontSize:12,flexShrink:0}}>{fmtDate(entry.date)}</span>
+                              {entry.time && <span className="mono" style={{fontSize:11,color:entry.done?"#A8A29E":"#78716C",flexShrink:0}}>{entry.time}</span>}
+                              <span style={{color:"#D6D3D1",flexShrink:0}}>—</span>
+                              <span className="mono" style={{fontWeight:700,fontSize:14,flexShrink:0}}>{fmtMoney(entry.amount)}</span>
+                              {entry.desc && <span style={{color:entry.done?"#A8A29E":"#57534E",fontWeight:500,fontSize:13}}>{entry.desc}</span>}
+                            </div>
+                          </div>
+                          <div style={{display:"flex",gap:4,alignItems:"flex-start"}}>
+                            {!entry.done && <button onClick={() => exportToCalendar(entry)} style={{background:"none",border:"none",cursor:"pointer",fontSize:15,padding:"0 2px",lineHeight:1}} title="Dodaj do kalendarza">📅</button>}
+                            {urg === "overdue" && <span className="badge" style={{background:"#FEE2E2",color:"#DC2626"}}>⚠️</span>}
+                            {urg === "today" && <span className="badge" style={{background:"#FEF3C7",color:"#D97706"}}>Dziś!</span>}
+                          </div>
+                        </div>
+                      );
+                    })}
+                    <div className="month-total">
+                      <span style={{fontWeight:600,color:"#44403C"}}>Suma miesiąca</span>
+                      <span className="mono" style={{fontWeight:700}}>{fmtShort(mTotal)}</span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </>
+        );
+      })()}
+
+      {/* ── TAB BAR ── */}
+      <div className="tab-bar">
+        <button className={`tab-btn ${activeTab === "routes" ? "active" : ""}`} onClick={() => setActiveTab("routes")}>
+          <span className="tab-icon">🚛</span>
+          <span>Trasy {pendingRoutes.length > 0 && `(${pendingRoutes.length})`}</span>
+        </button>
+        <button className={`tab-btn ${activeTab === "orders" ? "active" : ""}`} onClick={() => setActiveTab("orders")}>
+          <span className="tab-icon">📋</span>
+          <span>Zlecenia</span>
+        </button>
+        <button className={`tab-btn ${activeTab === "other" ? "active" : ""}`} onClick={() => setActiveTab("other")}>
+          <span className="tab-icon">🏠</span>
+          <span>Pozostałe</span>
+        </button>
+      </div>
+
+      {modal === "add" && <EntryForm onSave={saveEntry} onDelete={deleteEntry} onClose={() => setModal(null)} customLocations={customLocations} />}
+      {modal && modal !== "add" && <EntryForm entry={modal} onSave={saveEntry} onDelete={deleteEntry} onClose={() => setModal(null)} customLocations={customLocations} />}
+    </div>
+  );
+}
+
+function App() {
+  const [syncCode, setSyncCode] = useState(localStorage.getItem("tracker-sync-code") || "");
+  const handleConnect = (code) => {
+    localStorage.setItem("tracker-sync-code", code);
+    setSyncCode(code);
+  };
+  if (!syncCode) return <SetupScreen onConnect={handleConnect} />;
+  return <Tracker syncCode={syncCode} />;
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
